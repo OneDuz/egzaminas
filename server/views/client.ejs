@@ -1,0 +1,39 @@
+<%- include('header') %>
+<% const badge = { 'submitted': 'secondary', 'in review': 'warning', 'resolved': 'success' }; %>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5>New question</h5>
+        <% errors.forEach(e => { %><div class="alert alert-danger py-2"><%= e %></div><% }) %>
+        <form method="post" action="/questions">
+          <input class="form-control mb-2" name="title" placeholder="Title" value="<%= values.title || '' %>" required minlength="5" maxlength="150">
+          <select class="form-select mb-2" name="category" required>
+            <option value="">Category</option>
+            <% categories.forEach(c => { %><option <%= values.category === c ? 'selected' : '' %>><%= c %></option><% }) %>
+          </select>
+          <textarea class="form-control mb-3" name="description" rows="5" placeholder="Description" required minlength="10" maxlength="2000"><%= values.description || '' %></textarea>
+          <button class="btn btn-primary w-100">Submit</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <h5>My questions</h5>
+    <% if (!questions.length) { %><p class="text-muted">No questions yet.</p><% } %>
+    <% questions.forEach(q => { %>
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <h6><%= q.title %></h6>
+            <span class="badge bg-<%= badge[q.status] %>"><%= q.status %></span>
+          </div>
+          <p class="small text-muted mb-1"><%= q.category %> · <%= new Date(q.createdAt).toLocaleString() %></p>
+          <p><%= q.description %></p>
+          <% q.answers.forEach(a => { %><div class="alert alert-info py-2 mb-2"><%= a.text %></div><% }) %>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</div>
+<%- include('footer') %>
